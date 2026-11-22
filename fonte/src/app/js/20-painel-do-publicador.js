@@ -11,7 +11,7 @@ const respKey=(col,id,field,pid)=>[col,id,field,pid].join('~').replace(/\//g,'_'
 const horaDe=date=>parse(date).getDay()===+cfg.diaFds?(cfg.horaFds||''):(cfg.hora||'');
 /* designações a partir de "from": de um publicador (so=id) ou de todos (so=null, usado na agenda dos avisos) — uma só passada pelos dados */
 function itensDe(from,so){const out=[];const add=(p,o)=>{if(p&&(so==null||p===so))out.push(Object.assign({pid:p},o))};
-  sortedWeeks().forEach(w=>{const d=meetDate(w);if(d<from)return;roles(w).forEach(r=>add(r.pub,{k:'meio',col:'semanas',id:w.data,field:r.field,date:d,hora:cfg.hora,titulo:'Reunião do meio de semana',txt:r.txt}))});
+  weeksPub().forEach(w=>{const d=meetDate(w);if(d<from)return;roles(w).forEach(r=>add(r.pub,{k:'meio',col:'semanas',id:w.data,field:r.field,date:d,hora:cfg.hora,titulo:'Reunião do meio de semana',txt:r.txt}))});
   sortedFds().forEach(f=>{if(f.data<from)return;rolesFds(f).forEach(r=>add(r.pub,{k:'fds',col:'fimdesemana',id:f.data,field:r.field,date:f.data,hora:cfg.horaFds||'',titulo:'Reunião do fim de semana',txt:r.txt}))});
   Object.values(avd).forEach(d0=>{const d=avNorm(d0);if(!d.data||d.data<from)return;const A=(p,field,txt)=>add(p,{k:'av',col:'av',id:d.data,field,date:d.data,hora:horaDe(d.data),titulo:'Áudio/vídeo e indicadores',txt});
     A(d.av,'av','Áudio e vídeo');A(d.palco,'palco','Palco');d.mic.forEach((x,i)=>A(x,'mic.'+i,'Microfone volante'));d.ind.forEach((x,i)=>A(x,'ind.'+i,'Indicador'))});
@@ -57,7 +57,7 @@ function rPainel(){const v=$('#v-painel');const pid=myPubId();
   if(V==='prog')requestAnimationFrame(pnStage);
   if(V==='dados')pnDados(pid)}
 function pnStage(){const st=$('#pnStage');if(!st)return;const ym=ui.pnMonth,K=ui.pnKind||'meio';let sel=[];
-  if(K==='meio')sel=sortedWeeks().filter(w=>w.data.startsWith(ym));else if(K==='fds')sel=sortedFds().filter(f=>f.data.startsWith(ym));
+  if(K==='meio')sel=weeksPub().filter(w=>w.data.startsWith(ym));else if(K==='fds')sel=sortedFds().filter(f=>f.data.startsWith(ym));
   else if(K==='limp'||K==='av')sel=[{data:ym+'-01',ym}];else sel=campoWeeks(ym).filter(m=>cmp[m]).map(m=>({data:cThu(m),mon:m}));
   if(!sel.length){st.innerHTML='<p class="muted">Nada programado neste mês ainda.</p>';return}
   layoutPages(sel,cap(monthLabel(ym)),K,st)}

@@ -14,8 +14,8 @@ function rSemanas(){
   const loadingTxt=mode==='db'&&!loaded.w?'Carregando semanas…':'Nenhuma semana neste mês ainda.';
   const list=`<div class="panel weeklist">
     <div class="monthnav"><button class="btn small ghost" data-a="mprev" aria-label="Mês anterior">‹</button><strong>${monthLabel(ui.month)}</strong><button class="btn small ghost" data-a="mnext" aria-label="Próximo mês">›</button></div>
-    ${inMonth.length?'<div class="wklist">'+inMonth.map(w=>wkItem('pick',w.data,meetDate(w),filledCount(w),slotCount(w),w.data===ui.week)).join('')+'</div>':`<div class="empty">${loadingTxt}</div>`}
-    <div class="wkacts"><button class="btn" data-a="addweek">+ Nova semana</button><button class="btn" data-a="impopen">Importar apostila</button>${inMonth.length?`<button class="btn" data-a="drawmonth">Sortear irmãs do mês</button><button class="btn" data-a="drawvmonth">Sortear varões do mês</button>`:''}</div>
+    ${inMonth.length?'<div class="wklist">'+inMonth.map(w=>wkItem('pick',w.data,meetDate(w),filledCount(w),slotCount(w),w.data===ui.week,pubTag(w))).join('')+'</div>':`<div class="empty">${loadingTxt}</div>`}
+    <div class="wkacts"><button class="btn" data-a="addweek">+ Nova semana</button><button class="btn" data-a="impopen">Importar apostila</button>${inMonth.length?`<button class="btn" data-a="drawmonth">Sortear irmãs do mês</button><button class="btn" data-a="drawvmonth">Sortear varões do mês</button>${inMonth.some(w=>['rascunho','pendente'].includes(pubEstado(w))&&!SEM_REUNIAO(evTipo(w.data)))?`<button class="btn primary" data-a="pubmes">Publicar semanas do mês</button>`:''}`:''}</div>
   </div>`;
   let ed='';
   const w=ui.week&&weeks[ui.week];
@@ -31,7 +31,7 @@ function rSemanas(){
     const avail=availableSisters(w).length;
     const SM=(path,cat,val)=>{const c=minConflicts(val,d,mh).length?'dup':'';return pubSelect(path,cat,val,d,dup(val)||c)};
     ed=`<div class="panel editor" id="editor">
-      ${sheetHead(meetDate(w),cfg.hora)}${respResumo('semanas',w.data,roles(w))}${lastMod(w)}<div class="ed-head">
+      ${sheetHead(meetDate(w),cfg.hora)}${respResumo('semanas',w.data,roles(w))}${lastMod(w)}${pubBarra(w)}<div class="ed-head">
         <label class="f">Data da reunião<input type="date" id="f-data" value="${d}" data-a="redate"></label>
         <label class="f">Leitura semanal da Bíblia<input type="text" id="f-leit" data-f="leituraSemanal" value="${esc(w.leituraSemanal)}" placeholder="Ex.: EZEQUIEL 1-5"></label>
         <label class="f">Presidente${S('presidente','presidente',w.presidente)}</label>
@@ -81,7 +81,7 @@ function rSemanas(){
   $('#v-semanas').innerHTML=misBanner('ws')+`<div class="split">${list}${ed}</div>`;
 }
 function setPath(o,path,v){const ks=path.split('.');let c=o;for(let i=0;i<ks.length-1;i++)c=c[ks[i]];c[ks[ks.length-1]]=v}
-function saveWeek(w){weeks[w.data]=w;queueSave('semanas',w.data,w);buildHist()}
+function saveWeek(w){pubAntesDeSalvar(w);weeks[w.data]=w;queueSave('semanas',w.data,w);buildHist()}
 function nextMeetingDate(){
   const ws=sortedWeeks();let d;
   if(ws.length){d=parse(ws[ws.length-1].data);d.setDate(d.getDate()+7)}else{d=new Date();d.setHours(0,0,0,0);while(d.getDay()!==+cfg.dia)d.setDate(d.getDate()+1)}
@@ -134,5 +134,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
       lastDraw={week:ui.week,msg,short:!!(sh.length||em)};rSemanas();toast(n+' irmãs sorteadas em '+monthLabel(ui.month))},
   };
   if(acts[a]){acts[a]();return}
+  if(window.SEMACTS&&SEMACTS[a]&&ui.tab==='semanas'){SEMACTS[a]();return}
   if(PACTS[a])PACTS[a](b,e);
 });

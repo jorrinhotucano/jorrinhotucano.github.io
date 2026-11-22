@@ -55,11 +55,11 @@ window.addEventListener('hashchange',route);
 
 /* cabeçalho da folha e item da lista de semanas (bloco de calendário + situação) */
 function sheetHead(date,hora){const d=parse(date);return`<div class="sheethead"><small>${DIAS[d.getDay()]} · ${esc(hora||'')}</small><h2>${d.getDate()} de ${MESES[d.getMonth()]}</h2></div>`}
-function wkItem(act,id,date,n,t,sel){const tp=evTipo(id),off=SEM_REUNIAO(tp);const dt=parse(date);
+function wkItem(act,id,date,n,t,sel,tag){const tp=evTipo(id),off=SEM_REUNIAO(tp);const dt=parse(date);
   const title=off?EVENTOS[tp]:tp==='visita'?'Visita do superintendente':n>=t?'Semana completa':(t-n)+(t-n>1?' designações em aberto':' designação em aberto');
-  const lab=cap(DIAS[dt.getDay()])+', '+dt.getDate()+' de '+MESES[dt.getMonth()]+': '+title;
+  const lab=cap(DIAS[dt.getDay()])+', '+dt.getDate()+' de '+MESES[dt.getMonth()]+': '+title+(tag?(/Rascunho/.test(tag)?', rascunho':', alterações não publicadas'):'');
   return`<button class="wk${off?' ev':''}" data-dia="${esc(date)}" data-a="${act}" data-id="${esc(id)}" aria-current="${sel}" aria-label="${esc(lab)}"><span class="cal" aria-hidden="true"><small>${DIAS[dt.getDay()].slice(0,3).toUpperCase()}</small><b>${pad(dt.getDate())}</b></span>
-    <span class="wi" aria-hidden="true"><span class="wt">${esc(title)}</span>${off?'<span class="wev">Sem reunião nesta semana</span>':`<span class="wbar"><i><span style="width:${t?Math.round(100*Math.min(n,t)/t):0}%"></span></i>${n} de ${t}</span>`}</span></button>`}
+    <span class="wi" aria-hidden="true"><span class="wt">${esc(title)}</span>${tag||''}${off?'<span class="wev">Sem reunião nesta semana</span>':`<span class="wbar"><i><span style="width:${t?Math.round(100*Math.min(n,t)/t):0}%"></span></i>${n} de ${t}</span>`}</span></button>`}
 function sortedWeeks(){return Object.values(weeks).sort((a,b)=>a.data<b.data?-1:1)}
 function upcomingWeek(){const t=iso(new Date());const ws=sortedWeeks();return(ws.find(w=>w.data>=t)||ws[ws.length-1]||{}).data||null}
 

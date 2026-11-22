@@ -47,7 +47,7 @@
   const CFG=window.DESIGNAR_CONFIG||{};
   const FIREBASE_CONFIG=CFG.firebase;
   const OWNER=String(CFG.dono||'').trim().toLowerCase();
-  const APP="Designar", VERSAO="2026.11.19-0605", TERMOS_V=1, DOCS_DATA="5 de novembro de 2026";
+  const APP="Designar", VERSAO="2026.11.21-2143", TERMOS_V=1, DOCS_DATA="5 de novembro de 2026";
   const FBX=window.FBX={papel:null,email:null,owner:OWNER,app:APP,versao:VERSAO,whatsapp:CFG.whatsapp||'',pub:{}};
   const t=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let resolveReady,rejectReady;const readyP=new Promise((r,j)=>{resolveReady=r;rejectReady=j});
@@ -991,6 +991,13 @@ a.zoomlink:focus-visible{outline:2px solid #2D8CFF;outline-offset:2px}
 .convtopo{all:unset;box-sizing:border-box;display:flex;gap:10px;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;cursor:pointer;background:var(--accent-soft)}
 .convtopo span:first-child{display:flex;flex-direction:column;gap:2px;font-size:14px}.convtopo:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .convlista .acclist{padding:4px 12px 8px}.accrow.convrow{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.accrow.convrow>span:first-child{grid-column:auto!important}
+/* publicar semana */
+.pubbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:6px;background:#FFF4DC;border:1px solid #F0D28A;color:#5A4210;font-size:14px}
+.pubbar.ok{background:var(--accent-soft);border-color:transparent;color:var(--ink,inherit)}
+.pubbar>span:first-child{flex:1 1 220px;min-width:0}.pubbar .pubacts{display:flex;gap:8px;flex-wrap:wrap}
+.ptag{display:inline-block;margin:2px 0 0;padding:1px 7px;border-radius:999px;background:#FFF0C7;color:#6B4C00;font-size:11px;font-weight:600;letter-spacing:.02em;width:max-content}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pubbar:not(.ok){background:#3A2F14;border-color:#6B5520;color:#F3DFA8}:root:not([data-theme="light"]) .ptag{background:#4A3A10;color:#F3DFA8}}
+:root[data-theme="dark"] .pubbar:not(.ok){background:#3A2F14;border-color:#6B5520;color:#F3DFA8}:root[data-theme="dark"] .ptag{background:#4A3A10;color:#F3DFA8}
 
 </style>
 
@@ -1176,7 +1183,7 @@ async function init(){
       rq.onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>n[d.id]=sane(d.data()));resp=n;changed()},()=>{});
     }
     if(!PO)db.collection('publicadores').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{n[d.id]=isLocalPending('publicadores',d.id)&&pubs[d.id]?pubs[d.id]:sane(d.data())});pubs=n;if(!s.metadata.fromCache||!navigator.onLine)loaded.p=true;done();changed()},err);
-    db.collection('semanas').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{n[d.id]=isLocalPending('semanas',d.id)&&weeks[d.id]?weeks[d.id]:norm(sane(d.data()))});weeks=n;if(!s.metadata.fromCache||!navigator.onLine)loaded.w=true;done();changed()},err);
+    db.collection('semanas').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{const loc=isLocalPending('semanas',d.id)&&weeks[d.id];if(!loc)weeksBase[d.id]=canonW(d.data());let w=loc?weeks[d.id]:norm(sane(d.data()));if(PO)w=wPub(w);if(w)n[d.id]=w});Object.keys(weeksBase).forEach(k=>{if(!s.docs.some(d=>d.id===k))delete weeksBase[k]});weeks=n;if(!s.metadata.fromCache||!navigator.onLine)loaded.w=true;done();changed()},err);
     db.collection('fimdesemana').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{n[d.id]=isLocalPending('fimdesemana',d.id)&&fds[d.id]?fds[d.id]:normF(sane(d.data()))});fds=n;if(!s.metadata.fromCache||!navigator.onLine)loaded.f=true;changed()},err);
     db.collection('limpezaGrupos').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{n[d.id]=isLocalPending('limpezaGrupos',d.id)&&lgr[d.id]?lgr[d.id]:sane(d.data())});lgr=n;changed()},err);
     db.collection('campo').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{n[d.id]=isLocalPending('campo',d.id)&&cmp[d.id]?cmp[d.id]:sane(d.data())});cmp=n;changed()},err);
@@ -1186,7 +1193,7 @@ async function init(){
     db.collection('eventos').onSnapshot(...OPT,s=>{const n={};s.docs.filter(d=>okId(d.id)).forEach(d=>{n[d.id]=isLocalPending('eventos',d.id)&&evs[d.id]?evs[d.id]:sane(d.data())});evs=n;if(!s.metadata.fromCache||!navigator.onLine)loaded.e=true;changed()},err);
     db.doc('config/geral').onSnapshot(...OPT,s=>{if(!isLocalPending('config','geral'))cfg=Object.assign({},DEF_CFG,s.exists?sane(s.data()):{});if(!s.metadata.fromCache||!navigator.onLine)loaded.c=true;done();changed()},err);
   }else{mode='local';
-    const d=limpa(lsRead());if(d){pubs=d.publicadores||{};weeks={};Object.entries(d.semanas||{}).forEach(([k,v])=>weeks[k]=norm(v));cfg=Object.assign({},DEF_CFG,d.config||{});fds={};Object.entries(d.fimdesemana||{}).forEach(([k,v])=>fds[k]=normF(v));evs=d.eventos||{};lgr=d.limpezaGrupos||{};lmp=d.limpeza||{};stk=d.estoque||{};avd=d.av||{};cmp=d.campo||{}}
+    const d=limpa(lsRead());if(d){pubs=d.publicadores||{};weeks={};Object.entries(d.semanas||{}).forEach(([k,v])=>{weeks[k]=norm(v);weeksBase[k]=canonW(v)});cfg=Object.assign({},DEF_CFG,d.config||{});fds={};Object.entries(d.fimdesemana||{}).forEach(([k,v])=>fds[k]=normF(v));evs=d.eventos||{};lgr=d.limpezaGrupos||{};lmp=d.limpeza||{};stk=d.estoque||{};avd=d.av||{};cmp=d.campo||{}}
     store={set:async(c,id,data)=>{if(c==='publicadores')pubs[id]=data;else if(c==='semanas')weeks[id]=data;else if(c==='fimdesemana')fds[id]=data;else if(c==='eventos')evs[id]=data;else if(c==='limpezaGrupos')lgr[id]=data;else if(c==='limpeza')lmp[id]=data;else if(c==='estoque')stk[id]=data;else if(c==='av')avd[id]=data;else if(c==='campo')cmp[id]=data;else cfg=data;lsWrite()},
            del:async(c,id)=>{if(c==='publicadores')delete pubs[id];else if(c==='semanas')delete weeks[id];else if(c==='fimdesemana')delete fds[id];else if(c==='eventos')delete evs[id];else if(c==='limpezaGrupos')delete lgr[id];else if(c==='limpeza')delete lmp[id];else if(c==='estoque')delete stk[id];else if(c==='av')delete avd[id];else if(c==='campo')delete cmp[id];lsWrite()}};
     loaded={p:true,w:true,c:true,f:true,e:true};setStatus('Salvo neste navegador');
@@ -1257,11 +1264,11 @@ window.addEventListener('hashchange',route);
 
 /* cabeçalho da folha e item da lista de semanas (bloco de calendário + situação) */
 function sheetHead(date,hora){const d=parse(date);return`<div class="sheethead"><small>${DIAS[d.getDay()]} · ${esc(hora||'')}</small><h2>${d.getDate()} de ${MESES[d.getMonth()]}</h2></div>`}
-function wkItem(act,id,date,n,t,sel){const tp=evTipo(id),off=SEM_REUNIAO(tp);const dt=parse(date);
+function wkItem(act,id,date,n,t,sel,tag){const tp=evTipo(id),off=SEM_REUNIAO(tp);const dt=parse(date);
   const title=off?EVENTOS[tp]:tp==='visita'?'Visita do superintendente':n>=t?'Semana completa':(t-n)+(t-n>1?' designações em aberto':' designação em aberto');
-  const lab=cap(DIAS[dt.getDay()])+', '+dt.getDate()+' de '+MESES[dt.getMonth()]+': '+title;
+  const lab=cap(DIAS[dt.getDay()])+', '+dt.getDate()+' de '+MESES[dt.getMonth()]+': '+title+(tag?(/Rascunho/.test(tag)?', rascunho':', alterações não publicadas'):'');
   return`<button class="wk${off?' ev':''}" data-dia="${esc(date)}" data-a="${act}" data-id="${esc(id)}" aria-current="${sel}" aria-label="${esc(lab)}"><span class="cal" aria-hidden="true"><small>${DIAS[dt.getDay()].slice(0,3).toUpperCase()}</small><b>${pad(dt.getDate())}</b></span>
-    <span class="wi" aria-hidden="true"><span class="wt">${esc(title)}</span>${off?'<span class="wev">Sem reunião nesta semana</span>':`<span class="wbar"><i><span style="width:${t?Math.round(100*Math.min(n,t)/t):0}%"></span></i>${n} de ${t}</span>`}</span></button>`}
+    <span class="wi" aria-hidden="true"><span class="wt">${esc(title)}</span>${tag||''}${off?'<span class="wev">Sem reunião nesta semana</span>':`<span class="wbar"><i><span style="width:${t?Math.round(100*Math.min(n,t)/t):0}%"></span></i>${n} de ${t}</span>`}</span></button>`}
 function sortedWeeks(){return Object.values(weeks).sort((a,b)=>a.data<b.data?-1:1)}
 function upcomingWeek(){const t=iso(new Date());const ws=sortedWeeks();return(ws.find(w=>w.data>=t)||ws[ws.length-1]||{}).data||null}
 
@@ -1491,8 +1498,8 @@ function rSemanas(){
   const loadingTxt=mode==='db'&&!loaded.w?'Carregando semanas…':'Nenhuma semana neste mês ainda.';
   const list=`<div class="panel weeklist">
     <div class="monthnav"><button class="btn small ghost" data-a="mprev" aria-label="Mês anterior">‹</button><strong>${monthLabel(ui.month)}</strong><button class="btn small ghost" data-a="mnext" aria-label="Próximo mês">›</button></div>
-    ${inMonth.length?'<div class="wklist">'+inMonth.map(w=>wkItem('pick',w.data,meetDate(w),filledCount(w),slotCount(w),w.data===ui.week)).join('')+'</div>':`<div class="empty">${loadingTxt}</div>`}
-    <div class="wkacts"><button class="btn" data-a="addweek">+ Nova semana</button><button class="btn" data-a="impopen">Importar apostila</button>${inMonth.length?`<button class="btn" data-a="drawmonth">Sortear irmãs do mês</button><button class="btn" data-a="drawvmonth">Sortear varões do mês</button>`:''}</div>
+    ${inMonth.length?'<div class="wklist">'+inMonth.map(w=>wkItem('pick',w.data,meetDate(w),filledCount(w),slotCount(w),w.data===ui.week,pubTag(w))).join('')+'</div>':`<div class="empty">${loadingTxt}</div>`}
+    <div class="wkacts"><button class="btn" data-a="addweek">+ Nova semana</button><button class="btn" data-a="impopen">Importar apostila</button>${inMonth.length?`<button class="btn" data-a="drawmonth">Sortear irmãs do mês</button><button class="btn" data-a="drawvmonth">Sortear varões do mês</button>${inMonth.some(w=>['rascunho','pendente'].includes(pubEstado(w))&&!SEM_REUNIAO(evTipo(w.data)))?`<button class="btn primary" data-a="pubmes">Publicar semanas do mês</button>`:''}`:''}</div>
   </div>`;
   let ed='';
   const w=ui.week&&weeks[ui.week];
@@ -1508,7 +1515,7 @@ function rSemanas(){
     const avail=availableSisters(w).length;
     const SM=(path,cat,val)=>{const c=minConflicts(val,d,mh).length?'dup':'';return pubSelect(path,cat,val,d,dup(val)||c)};
     ed=`<div class="panel editor" id="editor">
-      ${sheetHead(meetDate(w),cfg.hora)}${respResumo('semanas',w.data,roles(w))}${lastMod(w)}<div class="ed-head">
+      ${sheetHead(meetDate(w),cfg.hora)}${respResumo('semanas',w.data,roles(w))}${lastMod(w)}${pubBarra(w)}<div class="ed-head">
         <label class="f">Data da reunião<input type="date" id="f-data" value="${d}" data-a="redate"></label>
         <label class="f">Leitura semanal da Bíblia<input type="text" id="f-leit" data-f="leituraSemanal" value="${esc(w.leituraSemanal)}" placeholder="Ex.: EZEQUIEL 1-5"></label>
         <label class="f">Presidente${S('presidente','presidente',w.presidente)}</label>
@@ -1558,7 +1565,7 @@ function rSemanas(){
   $('#v-semanas').innerHTML=misBanner('ws')+`<div class="split">${list}${ed}</div>`;
 }
 function setPath(o,path,v){const ks=path.split('.');let c=o;for(let i=0;i<ks.length-1;i++)c=c[ks[i]];c[ks[ks.length-1]]=v}
-function saveWeek(w){weeks[w.data]=w;queueSave('semanas',w.data,w);buildHist()}
+function saveWeek(w){pubAntesDeSalvar(w);weeks[w.data]=w;queueSave('semanas',w.data,w);buildHist()}
 function nextMeetingDate(){
   const ws=sortedWeeks();let d;
   if(ws.length){d=parse(ws[ws.length-1].data);d.setDate(d.getDate()+7)}else{d=new Date();d.setHours(0,0,0,0);while(d.getDay()!==+cfg.dia)d.setDate(d.getDate()+1)}
@@ -1611,6 +1618,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
       lastDraw={week:ui.week,msg,short:!!(sh.length||em)};rSemanas();toast(n+' irmãs sorteadas em '+monthLabel(ui.month))},
   };
   if(acts[a]){acts[a]();return}
+  if(window.SEMACTS&&SEMACTS[a]&&ui.tab==='semanas'){SEMACTS[a]();return}
   if(PACTS[a])PACTS[a](b,e);
 });
 
@@ -2875,7 +2883,7 @@ const respKey=(col,id,field,pid)=>[col,id,field,pid].join('~').replace(/\//g,'_'
 const horaDe=date=>parse(date).getDay()===+cfg.diaFds?(cfg.horaFds||''):(cfg.hora||'');
 /* designações a partir de "from": de um publicador (so=id) ou de todos (so=null, usado na agenda dos avisos) — uma só passada pelos dados */
 function itensDe(from,so){const out=[];const add=(p,o)=>{if(p&&(so==null||p===so))out.push(Object.assign({pid:p},o))};
-  sortedWeeks().forEach(w=>{const d=meetDate(w);if(d<from)return;roles(w).forEach(r=>add(r.pub,{k:'meio',col:'semanas',id:w.data,field:r.field,date:d,hora:cfg.hora,titulo:'Reunião do meio de semana',txt:r.txt}))});
+  weeksPub().forEach(w=>{const d=meetDate(w);if(d<from)return;roles(w).forEach(r=>add(r.pub,{k:'meio',col:'semanas',id:w.data,field:r.field,date:d,hora:cfg.hora,titulo:'Reunião do meio de semana',txt:r.txt}))});
   sortedFds().forEach(f=>{if(f.data<from)return;rolesFds(f).forEach(r=>add(r.pub,{k:'fds',col:'fimdesemana',id:f.data,field:r.field,date:f.data,hora:cfg.horaFds||'',titulo:'Reunião do fim de semana',txt:r.txt}))});
   Object.values(avd).forEach(d0=>{const d=avNorm(d0);if(!d.data||d.data<from)return;const A=(p,field,txt)=>add(p,{k:'av',col:'av',id:d.data,field,date:d.data,hora:horaDe(d.data),titulo:'Áudio/vídeo e indicadores',txt});
     A(d.av,'av','Áudio e vídeo');A(d.palco,'palco','Palco');d.mic.forEach((x,i)=>A(x,'mic.'+i,'Microfone volante'));d.ind.forEach((x,i)=>A(x,'ind.'+i,'Indicador'))});
@@ -2921,7 +2929,7 @@ function rPainel(){const v=$('#v-painel');const pid=myPubId();
   if(V==='prog')requestAnimationFrame(pnStage);
   if(V==='dados')pnDados(pid)}
 function pnStage(){const st=$('#pnStage');if(!st)return;const ym=ui.pnMonth,K=ui.pnKind||'meio';let sel=[];
-  if(K==='meio')sel=sortedWeeks().filter(w=>w.data.startsWith(ym));else if(K==='fds')sel=sortedFds().filter(f=>f.data.startsWith(ym));
+  if(K==='meio')sel=weeksPub().filter(w=>w.data.startsWith(ym));else if(K==='fds')sel=sortedFds().filter(f=>f.data.startsWith(ym));
   else if(K==='limp'||K==='av')sel=[{data:ym+'-01',ym}];else sel=campoWeeks(ym).filter(m=>cmp[m]).map(m=>({data:cThu(m),mon:m}));
   if(!sel.length){st.innerHTML='<p class="muted">Nada programado neste mês ainda.</p>';return}
   layoutPages(sel,cap(monthLabel(ym)),K,st)}
@@ -3783,6 +3791,40 @@ function drawBrothersMsg(r,label){
   if(r.empty.length){const u=[...new Set(r.empty)];t+=' Ficou vaga em: '+u.join(', ')+' — ninguém livre com essa categoria (confira as categorias em Publicadores).'}
   if(r.rest.length)t+=' Descansando por ter tido parte em '+VAR_SEGUIDAS+' semanas seguidas: '+r.rest.slice(0,6).map(id=>tc(shortName(pname(id)))).join(', ')+(r.rest.length>6?' e outros':'')+'.';
   return t}
+
+/* ================= Publicar as semanas do meio de semana ================= */
+/* O que os irmãos veem (painel, programação, avisos no celular) é a VERSÃO PUBLICADA de cada semana, guardada em "pubv".
+   Mudanças feitas depois (sorteio, trocas) ficam só para quem edita até alguém tocar em "Publicar".
+   - semana nova (criada ou importada): começa como rascunho e ninguém vê;
+   - semana antiga, de antes desta função: conta como publicada; na primeira mudança, a versão anterior fica guardada como a publicada. */
+const PUB_FORA=k=>k==='pubv'||k==='rascunho'||k==='enviados'||k[0]==='_';
+function canonW(o){const f=v=>Array.isArray(v)?v.map(f):v&&typeof v==='object'?Object.keys(v).sort().reduce((r,k)=>{r[k]=f(v[k]);return r},{}):v;
+  const c={};Object.keys(o||{}).filter(k=>!PUB_FORA(k)).forEach(k=>c[k]=o[k]);return JSON.stringify(f(c))}
+function copiaPub(w){const c=JSON.parse(canonW(norm(Object.assign({},w))));delete c.data;return c}
+let weeksBase={};   /* como cada semana está gravada no banco (para guardar a versão anterior na primeira mudança) */
+/* versão que os irmãos veem; null = ainda não publicada */
+function wPub(w){if(!w)return null;if(w.pubv)return norm(Object.assign({},w.pubv,{data:w.data}));return w.rascunho?null:w}
+function weeksPub(){return sortedWeeks().map(wPub).filter(Boolean)}
+/* estado: 'rascunho' | 'pendente' (mudou depois de publicar) | 'publicada' */
+function pubEstado(w){if(!w)return'';if(w.rascunho&&!w.pubv)return'rascunho';if(!w.pubv)return'publicada';
+  const a=canonW(w),b=canonW(norm(Object.assign({},w.pubv,{data:w.data})));return a===b?'publicada':'pendente'}
+/* chamado em saveWeek: marca a semana como rascunho ou guarda a versão publicada antes da primeira mudança */
+function pubAntesDeSalvar(w){if(w.pubv||w.rascunho)return;const b=weeksBase[w.data];
+  if(b){w.pubv=copiaPub(JSON.parse(b))}else w.rascunho=true}
+function pubPublicar(w){w.pubv=copiaPub(w);delete w.rascunho;weeks[w.data]=w;queueSave('semanas',w.data,w);if(typeof syncAgenda==='function')syncAgenda()}
+function pubBarra(w){const st=pubEstado(w);if(!st||SEM_REUNIAO(evTipo(w.data)))return'';
+  if(st==='publicada')return`<div class="pubbar ok"><span><b>Publicada</b> · os irmãos já veem esta semana no painel.</span><button class="btn small ghost" data-a="pubvoltar">Voltar para rascunho</button></div>`;
+  if(st==='rascunho')return`<div class="pubbar"><span><b>Rascunho</b> · os irmãos ainda não veem esta semana. Quando terminar, publique.</span><button class="btn small primary" data-a="pubok">Publicar para todos</button></div>`;
+  return`<div class="pubbar"><span><b>Alterações não publicadas</b> · os irmãos ainda veem a versão anterior.</span><span class="pubacts"><button class="btn small ghost" data-a="pubdesc">Descartar alterações</button><button class="btn small primary" data-a="pubok">Publicar alterações</button></span></div>`}
+function pubTag(w){const st=pubEstado(w);return st==='rascunho'?'<span class="ptag">Rascunho</span>':st==='pendente'?'<span class="ptag">Não publicada</span>':''}
+window.SEMACTS=Object.assign(window.SEMACTS||{},{
+  pubok:()=>{const w=weeks[ui.week];if(!w)return;pubPublicar(w);rSemanas();toast('Semana de '+br(w.data)+' publicada para todos')},
+  pubdesc:()=>{const w=weeks[ui.week];if(!w||!w.pubv)return;const p=w.pubv,d=w.data;Object.keys(w).forEach(k=>{if(k!=='pubv'&&k!=='enviados'&&k[0]!=='_')delete w[k]});
+    Object.assign(w,norm(Object.assign({},JSON.parse(JSON.stringify(p)),{data:d})),{pubv:p});weeks[d]=w;queueSave('semanas',d,w);buildHist();rSemanas();toast('Voltou para a versão publicada')},
+  pubvoltar:()=>{const w=weeks[ui.week];if(!w)return;delete w.pubv;w.rascunho=true;weeks[w.data]=w;queueSave('semanas',w.data,w);if(typeof syncAgenda==='function')syncAgenda();rSemanas();toast('Semana de '+br(w.data)+' escondida dos irmãos')},
+  pubmes:()=>{const ws=sortedWeeks().filter(w=>w.data.startsWith(ui.month)&&['rascunho','pendente'].includes(pubEstado(w))&&!SEM_REUNIAO(evTipo(w.data)));
+    ws.forEach(pubPublicar);rSemanas();toast(ws.length?ws.length+' semana'+(ws.length>1?'s publicadas':' publicada')+' em '+monthLabel(ui.month):'Nada para publicar neste mês')}
+});
 
 /* ================= Início: roda depois que todas as partes foram carregadas ================= */
 route();init();
