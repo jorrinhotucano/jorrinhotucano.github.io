@@ -14,7 +14,7 @@ function itensDe(from,so){const out=[];const add=(p,o)=>{if(p&&(so==null||p===so
   weeksPub().forEach(w=>{const d=meetDate(w);if(d<from)return;roles(w).forEach(r=>add(r.pub,{k:'meio',col:'semanas',id:w.data,field:r.field,date:d,hora:cfg.hora,titulo:'Reunião do meio de semana',txt:r.txt}))});
   sortedFds().forEach(f=>{if(f.data<from)return;rolesFds(f).forEach(r=>add(r.pub,{k:'fds',col:'fimdesemana',id:f.data,field:r.field,date:f.data,hora:cfg.horaFds||'',titulo:'Reunião do fim de semana',txt:r.txt}))});
   Object.values(avd).forEach(d0=>{const d=avNorm(d0);if(!d.data||d.data<from)return;const A=(p,field,txt)=>add(p,{k:'av',col:'av',id:d.data,field,date:d.data,hora:horaDe(d.data),titulo:'Áudio/vídeo e indicadores',txt});
-    A(d.av,'av','Áudio e vídeo');A(d.palco,'palco','Palco');d.mic.forEach((x,i)=>A(x,'mic.'+i,'Microfone volante'));d.ind.forEach((x,i)=>A(x,'ind.'+i,'Indicador'))});
+    A(d.av,'av','Áudio e vídeo');A(d.palco,'palco','Palco');d.mic.forEach((x,i)=>A(x,'mic.'+i,'Microfone volante'));d.ind.forEach((x,i)=>A(x,'ind.'+i,IND_LBL(i)))});
   Object.entries(lmp).forEach(([id,s])=>{if(!s||!s.data||s.data<from||!s.grupo)return;const g=lgr[s.grupo];if(!g)return;
     const quem=new Set([g.dirigente,...(g.membros||[]).map(m=>m.id)]);
     quem.forEach(p=>{const dir=p===g.dirigente;add(p,{k:'limp',col:'limpeza',id,field:'grupo',date:s.data,hora:s.tipo==='reuniao'?'após a reunião':'',titulo:'Limpeza do Salão do Reino',txt:(s.tipo==='semanal'?'Limpeza semanal':'Limpeza após a reunião')+' · Grupo '+(g.letra||s.grupo)+(dir?' (você dirige o grupo)':'')})})});

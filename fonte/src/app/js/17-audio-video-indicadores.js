@@ -1,4 +1,6 @@
 /* ================= Áudio/Vídeo & Indicadores ================= */
+/* indicadores: o 1º fica interno (dentro do salão), o 2º e o 3º ficam externos */
+const IND_LBL=i=>i===0?'Indicador interno':'Indicador externo';
 function avBlank(date){return{data:date,av:'',palco:'',mic:['',''],ind:['','','']}}
 function avNorm(d){const b=avBlank(d.data);return Object.assign(b,d,{mic:[0,1].map(i=>(d.mic||[])[i]||''),ind:[0,1,2].map(i=>(d.ind||[])[i]||'')})}
 const isElder=id=>((pubs[id]||{}).privilegios||[]).includes('anciao');
@@ -50,13 +52,13 @@ function rAV(){
     return`<div class="panel avcard" data-dia="${s.data}">${lab}
       <div class="avgrid"><label class="f">Áudio/Vídeo${sel(s,'av',null,d.av,O)}</label><label class="f">Palco${sel(s,'palco',null,d.palco,B)}</label>
       <label class="f">Microfone${sel(s,'mic',0,d.mic[0],B)}${sel(s,'mic',1,d.mic[1],B)}</label>
-      <label class="f">Indicadores${sel(s,'ind',0,d.ind[0],B)}${sel(s,'ind',1,d.ind[1],B)}${sel(s,'ind',2,d.ind[2],B)}</label></div>
+      <label class="f">Indicador interno${sel(s,'ind',0,d.ind[0],B)}</label><label class="f">Indicadores externos${sel(s,'ind',1,d.ind[1],B)}${sel(s,'ind',2,d.ind[2],B)}</label></div>
       ${w.length?`<div class="warnline">${esc(w.join(' · '))}</div>`:''}</div>`}).join('');
   $('#v-av').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
     <div class="panel" style="padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
       <div class="monthnav" style="margin:0;gap:10px"><button class="btn small ghost" data-a="avprev" aria-label="Mês anterior">‹</button><strong>${monthLabel(ui.avMonth)}</strong><button class="btn small ghost" data-a="avnext" aria-label="Próximo mês">›</button></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small ${empt?'primary':''}" data-a="avfill" ${empt?'':'disabled'}>${empt?'Preencher '+empt+' vaga'+(empt>1?'s':''):'Mês completo'}</button>${ui.delAsk==='avclr'?`<span class="confirm">Limpar todas as designações do mês? <button class="btn small danger" data-a="avclrok">Limpar</button><button class="btn small" data-a="avclrno">Cancelar</button></span>`:`<button class="btn small ghost danger" data-a="avclr">Limpar mês</button>`}<a class="btn small" href="#imprimir" data-a="avgoprint">Imprimir / PDF</a><a class="btn small" href="#whatsapp" data-a="avgowa">Avisar pelo WhatsApp</a></div></div>
-    <p class="hint" style="margin:0">Áudio/Vídeo: só quem tem a categoria "Áudio e vídeo" em Publicadores (${O.map(id=>esc(tc(pname(id)).split(' ')[0])).join(', ')}). Palco, microfone e indicadores: todos os irmãos. Ao preencher, vai primeiro quem está há mais tempo sem servir, ninguém repete na mesma reunião, quem tem parte naquela reunião fica de fora e sempre entra um ancião entre os indicadores.</p>
+    <p class="hint" style="margin:0">Áudio/Vídeo: só quem tem a categoria "Áudio e vídeo" em Publicadores (${O.map(id=>esc(tc(pname(id)).split(' ')[0])).join(', ')}). Palco, microfone e indicadores: todos os irmãos. Indicadores: o primeiro fica interno e os outros dois, externos. Ao preencher, vai primeiro quem está há mais tempo sem servir, ninguém repete na mesma reunião, quem tem parte naquela reunião fica de fora e sempre entra um ancião entre os indicadores.</p>
     <div class="avlist">${cards||'<p class="muted">Nenhuma reunião neste mês.</p>'}</div></div>`}
 Object.assign(PACTS,{
   avprev:()=>{ui.avMonth=shiftMonth(ui.avMonth,-1);ui.delAsk=null;rAV()},
@@ -72,26 +74,26 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.clas
 /* folha (prévia e PDF) */
 function avMonths(){const s=new Set(Object.keys(avd).map(k=>k.slice(0,7)));s.add(iso(new Date()).slice(0,7));if(ui.avMonth)s.add(ui.avMonth);return[...s].sort()}
 function avHTML(ym){const N=id=>id?esc(tc(pname(id))):'<span class="empty">—</span>';
-  return`<div class="lw"><div class="lbar">${esc(monthLabel(ym).toUpperCase())}</div><table class="lt avt"><thead><tr><th>Data</th><th>Dia</th><th>Áudio/Vídeo</th><th>Palco</th><th>Microfones</th><th>Indicadores</th></tr></thead><tbody>${avSlots(ym).map(s=>{
-    if(s.sem)return`<tr class="sem"><td>${br(s.data)}</td><td>${DIAS3[parse(s.data).getDay()]}</td><td colspan="4">${esc(EVENTOS[s.ev])}: sem reunião</td></tr>`;
-    const d=avNorm(avd[s.id]||avBlank(s.data));return`<tr><td>${br(s.data)}</td><td>${DIAS3[parse(s.data).getDay()]}</td><td>${N(d.av)}</td><td>${N(d.palco)}</td><td>${d.mic.map(N).join('<br>')}</td><td>${d.ind.map(N).join('<br>')}</td></tr>`}).join('')}</tbody></table></div>`}
+  return`<div class="lw"><div class="lbar">${esc(monthLabel(ym).toUpperCase())}</div><table class="lt avt"><thead><tr><th>Data</th><th>Dia</th><th>Áudio/Vídeo</th><th>Palco</th><th>Microfones</th><th>Ind. interno</th><th>Ind. externos</th></tr></thead><tbody>${avSlots(ym).map(s=>{
+    if(s.sem)return`<tr class="sem"><td>${br(s.data)}</td><td>${DIAS3[parse(s.data).getDay()]}</td><td colspan="5">${esc(EVENTOS[s.ev])}: sem reunião</td></tr>`;
+    const d=avNorm(avd[s.id]||avBlank(s.data));return`<tr><td>${br(s.data)}</td><td>${DIAS3[parse(s.data).getDay()]}</td><td>${N(d.av)}</td><td>${N(d.palco)}</td><td>${d.mic.map(N).join('<br>')}</td><td>${N(d.ind[0])}</td><td>${[d.ind[1],d.ind[2]].map(N).join('<br>')}</td></tr>`}).join('')}</tbody></table></div>`}
 PV.headAV=(x,W)=>{PV.text(PV.congName(),x+W/2,50,'bold',19,'#111111',{align:'center'});PV.rect(x,59,W,1.6,'#A3A3A3');
   PV.text('ÁUDIO/VÍDEO E INDICADORES',x+W/2,76,'normal',10,'#111111',{align:'center',charSpace:0.6});return 92};
-PV.av=(ym,x,y,W)=>{const y0=y,d0=PV.doc;const C=[['DATA',x+6],['DIA',x+64],['ÁUDIO/VÍDEO',x+112],['PALCO',x+212],['MICROFONES',x+312],['INDICADORES',x+420]];const cw=96;
+PV.av=(ym,x,y,W)=>{const y0=y,d0=PV.doc;const C=[['DATA',x+6],['DIA',x+56],['ÁUDIO/VÍDEO',x+92],['PALCO',x+177],['MICROFONES',x+262],['IND. INTERNO',x+347],['IND. EXTERNOS',x+432]];const cw=Math.min(82,W-432-4);
   PV.rect(x,y,W,20,'#4F3A82');PV.text(monthLabel(ym).toUpperCase(),x+8,y+14,'bold',11.5,'#FFFFFF',{charSpace:0.4});y+=20;
   PV.rect(x,y,W,15,'#ECE7F5');C.forEach(([t,xx])=>PV.text(t,xx,y+10.5,'bold',7,'#4A4360'));y+=15;
-  avSlots(ym).forEach((s,i)=>{if(s.sem){PV.rect(x,y,W,18,'#F3F3F3');PV.text(br(s.data),x+6,y+12,'normal',8.5,'#666666');PV.text(DIAS3[parse(s.data).getDay()],x+64,y+12,'normal',8.5,'#666666');
-      PV.text(EVENTOS[s.ev]+': sem reunião',x+112,y+12,'italic',8.5,'#666666',{maxW:W-118});y+=18;return}
-    const d=avNorm(avd[s.id]||avBlank(s.data));const h=Math.max(20,8+3*11);if(i%2)PV.rect(x,y,W,h,'#F8F7FB');
+  avSlots(ym).forEach((s,i)=>{if(s.sem){PV.rect(x,y,W,18,'#F3F3F3');PV.text(br(s.data),x+6,y+12,'normal',8.5,'#666666');PV.text(DIAS3[parse(s.data).getDay()],x+56,y+12,'normal',8.5,'#666666');
+      PV.text(EVENTOS[s.ev]+': sem reunião',x+92,y+12,'italic',8.5,'#666666',{maxW:W-98});y+=18;return}
+    const d=avNorm(avd[s.id]||avBlank(s.data));const h=Math.max(20,8+2*11);if(i%2)PV.rect(x,y,W,h,'#F8F7FB');
     const T=(id,xx,yy)=>id?PV.text(tc(pname(id)),xx,yy,'normal',8.6,'#1B1B1B',{maxW:cw}):PV.text('—',xx,yy,'normal',8.6,'#B5B5B5');
-    PV.text(br(s.data),x+6,y+13,'bold',8.8,'#1B1B1B');PV.text(DIAS3[parse(s.data).getDay()],x+64,y+13,'normal',8.8,'#333333');
-    T(d.av,x+112,y+13);T(d.palco,x+212,y+13);d.mic.forEach((m,j)=>T(m,x+312,y+13+j*11));d.ind.forEach((m,j)=>T(m,x+420,y+13+j*11));
+    PV.text(br(s.data),x+6,y+13,'bold',8.8,'#1B1B1B');PV.text(DIAS3[parse(s.data).getDay()],x+56,y+13,'normal',8.8,'#333333');
+    T(d.av,x+92,y+13);T(d.palco,x+177,y+13);d.mic.forEach((m,j)=>T(m,x+262,y+13+j*11));T(d.ind[0],x+347,y+13);[d.ind[1],d.ind[2]].forEach((m,j)=>T(m,x+432,y+13+j*11));
     y+=h;if(!PV.dry){d0.setDrawColor(228,225,236);d0.setLineWidth(0.5);d0.line(x,y,x+W,y)}});
   return y+16-y0};
 /* WhatsApp */
 function avMsgs(ym){const by={};avSlots(ym).filter(s=>!s.sem).forEach(s=>{const d=avNorm(avd[s.id]||avBlank(s.data));
     const add=(id,f)=>{if(id)(by[id]=by[id]||[]).push('• '+cap(DIAS[parse(s.data).getDay()])+', '+br(s.data).slice(0,5)+' — '+f)};
-    add(d.av,'Áudio e vídeo');add(d.palco,'Palco');d.mic.forEach(m=>add(m,'Microfone'));d.ind.forEach(m=>add(m,'Indicador'))});
+    add(d.av,'Áudio e vídeo');add(d.palco,'Palco');d.mic.forEach(m=>add(m,'Microfone'));d.ind.forEach((m,i)=>add(m,IND_LBL(i)))});
   return Object.entries(by).map(([pid,list])=>{const p=pubs[pid]||{nome:'(removido)'};
     const msg=`Olá, ${tc(p.nome.split(' ')[0])}!\n\nSuas designações de apoio às reuniões em ${monthLabel(ym)}:\n\n${list.join('\n')}\n\nSe não puder em alguma data, avise com antecedência, por favor. Obrigado!`;
     return{pid,p,msg}}).sort((a,b)=>a.p.nome.localeCompare(b.p.nome,'pt'))}
