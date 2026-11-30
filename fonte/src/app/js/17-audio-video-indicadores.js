@@ -97,7 +97,6 @@ PV.av=(ym,x,y,W)=>{const y0=y,d0=PV.doc;const DW=66,cw=(W-DW)/5;const cx=i=>x+DW
     y+=h;if(!PV.dry){d0.setDrawColor(214,209,226);d0.setLineWidth(0.7);d0.line(x,y,x+W,y)}});
   /* legenda */
   y+=14;PV.rect(x,y-7,9,9,ROXO);PV.text('Meio de semana',x+14,y+1,'normal',9,'#333333');PV.rect(x+100,y-7,9,9,VERDE);PV.text('Fim de semana',x+114,y+1,'normal',9,'#333333');
-  PV.text('Indicador interno: fica dentro do salão.  Indicadores externos: ficam do lado de fora.',x+200,y+1,'normal',9,'#333333',{maxW:W-200});
   return y+18-y0};
 /* WhatsApp */
 function avMsgs(ym){const by={};avSlots(ym).filter(s=>!s.sem).forEach(s=>{const d=avNorm(avd[s.id]||avBlank(s.data));
