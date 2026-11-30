@@ -76,10 +76,10 @@ function avMonths(){const s=new Set(Object.keys(avd).map(k=>k.slice(0,7)));s.add
 function avHTML(ym){const N=id=>id?esc(tc(pname(id))):'<span class="empty">—</span>';
   return`<div class="lw"><div class="lbar">${esc(monthLabel(ym).toUpperCase())}</div><table class="lt avt"><thead><tr><th>Data</th><th>Dia</th><th>Áudio e vídeo</th><th>Palco</th><th>Microfones</th><th>Indicador interno</th><th>Indicadores externos</th></tr></thead><tbody>${avSlots(ym).map(s=>{
     if(s.sem)return`<tr class="sem"><td>${br(s.data)}</td><td>${DIAS3[parse(s.data).getDay()]}</td><td colspan="5">${esc(EVENTOS[s.ev])}: sem reunião</td></tr>`;
-    const d=avNorm(avd[s.id]||avBlank(s.data));const hr=horaDe(s.data);return`<tr><td><b>${br(s.data).slice(0,5)}</b></td><td>${cap(DIAS[parse(s.data).getDay()]).replace('-feira','')}${hr?'<br><small>'+esc(hr.replace(':','h'))+'</small>':''}</td><td>${N(d.av)}</td><td>${N(d.palco)}</td><td>${d.mic.map(N).join('<br>')}</td><td>${N(d.ind[0])}</td><td>${[d.ind[1],d.ind[2]].map(N).join('<br>')}</td></tr>`}).join('')}</tbody></table></div>`}
+    const d=avNorm(avd[s.id]||avBlank(s.data));return`<tr><td><b>${br(s.data).slice(0,5)}</b></td><td>${cap(DIAS[parse(s.data).getDay()]).replace('-feira','')}</td><td>${N(d.av)}</td><td>${N(d.palco)}</td><td>${d.mic.map(N).join('<br>')}</td><td>${N(d.ind[0])}</td><td>${[d.ind[1],d.ind[2]].map(N).join('<br>')}</td></tr>`}).join('')}</tbody></table></div>`}
 PV.headAV=(x,W)=>{PV.text(PV.congName(),x+W/2,50,'bold',19,'#111111',{align:'center'});PV.rect(x,59,W,1.6,'#A3A3A3');
   PV.text('ÁUDIO/VÍDEO E INDICADORES',x+W/2,76,'normal',10,'#111111',{align:'center',charSpace:0.6});return 92};
-/* folha pensada para leitura fácil: letras maiores, dia da semana por extenso, horário, uma faixa de cor para meio e fim de semana */
+/* folha pensada para leitura fácil: letras maiores, dia da semana por extenso, uma faixa de cor para meio e fim de semana */
 PV.av=(ym,x,y,W)=>{const y0=y,d0=PV.doc;const DW=66,cw=(W-DW)/5;const cx=i=>x+DW+i*cw+4;
   const ROXO='#4F3A82',VERDE='#2E8C8E';
   PV.rect(x,y,W,24,ROXO);PV.text(monthLabel(ym).toUpperCase(),x+10,y+16.5,'bold',13,'#FFFFFF',{charSpace:0.5});y+=24;
@@ -92,8 +92,7 @@ PV.av=(ym,x,y,W)=>{const y0=y,d0=PV.doc;const DW=66,cw=(W-DW)/5;const cx=i=>x+DW
     if(s.sem){const h=30;PV.rect(x,y,W,h,'#F3F3F3');PV.rect(x,y,4,h,'#BDBDBD');PV.text(br(s.data).slice(0,5),x+10,y+19,'bold',12,'#777777');
       PV.text(dia+' · '+EVENTOS[s.ev]+': sem reunião',cx(0),y+19,'italic',10,'#666666',{maxW:W-DW-8});y+=h;return}
     const d=avNorm(avd[s.id]||avBlank(s.data));const h=54;if(i%2)PV.rect(x,y,W,h,'#F7F5FB');PV.rect(x,y,4,h,cor);
-    PV.text(br(s.data).slice(0,5),x+10,y+20,'bold',14,'#111111');PV.text(dia,x+10,y+34,'bold',10,cor);
-    const hr=horaDe(s.data);if(hr)PV.text(hr.replace(':','h'),x+10,y+46,'normal',9.5,'#555555');
+    PV.text(br(s.data).slice(0,5),x+10,y+22,'bold',14,'#111111');PV.text(dia,x+10,y+37,'bold',10,cor);
     N(d.av,cx(0),y+20);N(d.palco,cx(1),y+20);d.mic.forEach((m,j)=>N(m,cx(2),y+20+j*16));N(d.ind[0],cx(3),y+20);[d.ind[1],d.ind[2]].forEach((m,j)=>N(m,cx(4),y+20+j*16));
     y+=h;if(!PV.dry){d0.setDrawColor(214,209,226);d0.setLineWidth(0.7);d0.line(x,y,x+W,y)}});
   /* legenda */
