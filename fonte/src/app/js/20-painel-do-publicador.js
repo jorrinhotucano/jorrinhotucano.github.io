@@ -49,6 +49,7 @@ function rPainel(){const v=$('#v-painel');const pid=myPubId();
     const kinds=[['meio','Meio de semana'],['fds','Fim de semana'],['limp','Limpeza'],['av','A/V e Indicadores'],['campo','Pregação']];
     body=`<div class="seg seg4" style="max-width:520px">${kinds.map(([k,l])=>`<button data-a="pnkind" data-k="${esc(k)}" aria-pressed="${K===k}">${l}</button>`).join('')}</div>
       <div class="monthnav" style="margin:14px 0 10px;justify-content:flex-start;gap:12px"><button class="btn small ghost" data-a="pnprev" aria-label="Mês anterior">‹</button><strong>${monthLabel(ui.pnMonth)}</strong><button class="btn small ghost" data-a="pnnext" aria-label="Próximo mês">›</button></div>
+      <div class="seg pl-modo" role="group" aria-label="Como ver"><button data-a="pnmodo" data-m="lista" aria-pressed="${PL_MOD()==='lista'}">Lista</button><button data-a="pnmodo" data-m="folha" aria-pressed="${PL_MOD()==='folha'}">Folha</button></div>
       <div id="pnStage" class="pnstage"></div>`}
   else if(V==='cal'){body=calendarioHTML()}
   else{body=`<div class="panel" style="padding:20px;display:flex;flex-direction:column;gap:10px" id="pnDados"><p class="muted" style="margin:0">Carregando…</p></div>`}
@@ -60,6 +61,7 @@ function pnStage(){const st=$('#pnStage');if(!st)return;const ym=ui.pnMonth,K=ui
   if(K==='meio')sel=weeksPub().filter(w=>w.data.startsWith(ym));else if(K==='fds')sel=sortedFds().filter(f=>f.data.startsWith(ym));
   else if(K==='limp'||K==='av')sel=[{data:ym+'-01',ym}];else sel=campoWeeks(ym).filter(m=>cmp[m]).map(m=>({data:cThu(m),mon:m}));
   if(!sel.length){st.innerHTML='<p class="muted">Nada programado neste mês ainda.</p>';return}
+  if(PL_MOD()==='lista'){st.innerHTML=plLista(K,ym,sel);return}
   layoutPages(sel,cap(monthLabel(ym)),K,st)}
 async function pnDados(pid){const box=$('#pnDados');if(!box)return;let p=pubs[pid];
   if(painelOnly()){try{p=await window.FBX.myPubDoc()}catch(e){p=null}}
