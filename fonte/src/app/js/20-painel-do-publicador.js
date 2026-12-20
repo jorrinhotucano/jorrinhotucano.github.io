@@ -61,7 +61,7 @@ function pnStage(){const st=$('#pnStage');if(!st)return;const ym=ui.pnMonth,K=ui
   if(K==='meio')sel=weeksPub().filter(w=>w.data.startsWith(ym));else if(K==='fds')sel=sortedFds().filter(f=>f.data.startsWith(ym));
   else if(K==='limp'||K==='av')sel=[{data:ym+'-01',ym}];else sel=campoWeeks(ym).filter(m=>cmp[m]).map(m=>({data:cThu(m),mon:m}));
   if(!sel.length){st.innerHTML='<p class="muted">Nada programado neste mês ainda.</p>';return}
-  if(PL_MOD()==='lista'){st.innerHTML=plLista(K,ym,sel);return}
+  if(PL_MOD()==='lista'){st.innerHTML=plLista(K,ym,sel);plRolar(K,ym);return}
   layoutPages(sel,cap(monthLabel(ym)),K,st)}
 async function pnDados(pid){const box=$('#pnDados');if(!box)return;let p=pubs[pid];
   if(painelOnly()){try{p=await window.FBX.myPubDoc()}catch(e){p=null}}
@@ -71,7 +71,7 @@ async function pnDados(pid){const box=$('#pnDados');if(!box)return;let p=pubs[pi
     <div class="pdl"><span>Nome</span><b>${esc(p.nome||'')}</b><span>WhatsApp</span><b>${esc(p.tel?fmtTel(p.tel):'—')}</b><span>E-mail</span><b>${esc(p.email||window.FBX.email||'')}</b></div>
     <p class="hint" style="margin:6px 0 0">Algo errado ou quer que seus dados sejam apagados? Fale com ${esc(I.responsavel||'os anciãos da congregação')}${I.contato?' ('+esc(I.contato)+')':''}. <a href="#" data-doc="privacidade">Aviso de privacidade</a></p>`}
 Object.assign(PACTS,{
-  pnview:b=>{ui.pnView=b.dataset.v;rPainel()},
+  pnview:b=>{ui.plRolado=null;ui.pnView=b.dataset.v;rPainel()},
   pnkind:b=>{ui.pnKind=b.dataset.k;rPainel()},
   pnprev:()=>{ui.pnMonth=shiftMonth(ui.pnMonth,-1);rPainel()},pnnext:()=>{ui.pnMonth=shiftMonth(ui.pnMonth,1);rPainel()},
   pnics:async b=>{const it=(ui.pnItems||[])[+b.dataset.i];if(!it)return;await saveFile('designacao-'+it.date+'.ics',new Blob([icsFor(it)],{type:'text/calendar'}))},
