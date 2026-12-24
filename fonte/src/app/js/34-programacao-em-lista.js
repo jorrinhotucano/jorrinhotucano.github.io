@@ -46,7 +46,8 @@ function plLista(K,ym,sel){const me=myPubId();let h='';
 /* ao abrir a lista, vai direto para a semana atual: o primeiro cartão desta semana em diante ganha a etiqueta "Esta semana" */
 function plRolar(K,ym){const st=$('#pnStage');if(!st)return;const hoje=iso(new Date());const seg=shiftDays(hoje,-((new Date().getDay()+6)%7)),dom=shiftDays(seg,6);
   const cs=[...st.querySelectorAll('[data-pl]')];const alvo=cs.find(c=>c.dataset.pl>=seg);if(!alvo)return;
-  if(alvo.dataset.pl<=dom){alvo.classList.add('pl-agora');const h=alvo.querySelector('header');if(h&&!h.querySelector('.pl-ag'))h.insertAdjacentHTML('afterbegin','<i class="pl-ag">Esta semana</i>')}
+  /* destaca todos os cartões da semana atual (ex.: limpeza de terça, quarta e sábado) */
+  cs.filter(c=>c.dataset.pl>=seg&&c.dataset.pl<=dom).forEach(c=>{c.classList.add('pl-agora');const h=c.querySelector('header');if(h&&!h.querySelector('.pl-ag'))h.insertAdjacentHTML('afterbegin','<i class="pl-ag">Esta semana</i>')})
   const chave=K+'|'+ym;if(ui.plRolado===chave||!alvo.offsetParent)return;ui.plRolado=chave;
   if(alvo!==cs[0])requestAnimationFrame(()=>{const y=alvo.getBoundingClientRect().top+scrollY-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})})}
 try{localStorage.removeItem('vmc-pnmodo')}catch(e){}

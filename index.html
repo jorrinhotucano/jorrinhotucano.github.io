@@ -47,7 +47,7 @@
   const CFG=window.DESIGNAR_CONFIG||{};
   const FIREBASE_CONFIG=CFG.firebase;
   const OWNER=String(CFG.dono||'').trim().toLowerCase();
-  const APP="Designar", VERSAO="2026.12.24-1440", TERMOS_V=1, DOCS_DATA="5 de novembro de 2026";
+  const APP="Designar", VERSAO="2026.12.24-1448", TERMOS_V=1, DOCS_DATA="5 de novembro de 2026";
   const FBX=window.FBX={papel:null,email:null,owner:OWNER,app:APP,versao:VERSAO,whatsapp:CFG.whatsapp||'',pub:{}};
   const t=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let resolveReady,rejectReady;const readyP=new Promise((r,j)=>{resolveReady=r;rejectReady=j});
@@ -1023,6 +1023,7 @@ a.zoomlink:focus-visible{outline:2px solid #2D8CFF;outline-offset:2px}
 .pl-c.pl-agora{box-shadow:0 0 0 3px #FFC400}
 .pl-ag{flex-basis:100%;font-style:normal;font-size:.72em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFE38A}
 .calimgbar{display:flex;justify-content:center;margin:14px 0 4px}.calshare{display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
+.pdhead{display:flex;align-items:center;gap:10px;margin:0 0 10px}.pdhead h3{margin:0;font-size:18px}
 
 </style>
 
@@ -2939,7 +2940,7 @@ function icsFor(it){const p2=n=>String(n).padStart(2,'0');const d=it.date.replac
 function rPainel(){const v=$('#v-painel');const pid=myPubId();
   if(!pid){v.innerHTML=`${zoomCard()}<div class="panel" style="padding:20px"><h2 style="margin:0 0 6px">Meu painel</h2><p class="muted" style="margin:0">Sua conta ainda não está ligada a um cadastro de publicador. Peça a um administrador para conferir o seu e-mail na ficha de publicador.</p></div>`;return}
   const nome=pname(pid)||'';const V=ui.pnView||'minhas';
-  const seg=`<div class="seg pseg"><button data-a="pnview" data-v="minhas" aria-pressed="${V==='minhas'}">Minhas designações</button><button data-a="pnview" data-v="prog" aria-pressed="${V==='prog'}">Programação</button><button data-a="pnview" data-v="cal" aria-pressed="${V==='cal'}">Calendário</button><button data-a="pnview" data-v="dados" aria-pressed="${V==='dados'}">Meus dados</button></div>`;
+  const seg=`<div class="seg pseg"><button data-a="pnview" data-v="minhas" aria-pressed="${V==='minhas'}">Minhas designações</button><button data-a="pnview" data-v="prog" aria-pressed="${V==='prog'}">Programação</button><button data-a="pnview" data-v="cal" aria-pressed="${V==='cal'}">Calendário</button></div>`;
   let body='';
   if(V==='minhas'){const from=shiftDays(iso(new Date()),-1);const its=myItems(pid,from);let lastM='';
     body=its.length?its.map((it,i)=>{const m=it.date.slice(0,7);const head=m!==lastM?`<h3 class="pmes">${cap(monthLabel(m))}</h3>`:'';lastM=m;const dt=parse(it.date);
@@ -2958,7 +2959,7 @@ function rPainel(){const v=$('#v-painel');const pid=myPubId();
       <div class="monthnav" style="margin:14px 0 10px;justify-content:flex-start;gap:12px"><button class="btn small ghost" data-a="pnprev" aria-label="Mês anterior">‹</button><strong>${monthLabel(ui.pnMonth)}</strong><button class="btn small ghost" data-a="pnnext" aria-label="Próximo mês">›</button></div>
       <div id="pnStage" class="pnstage"></div>`}
   else if(V==='cal'){body=calendarioHTML()}
-  else{body=`<div class="panel" style="padding:20px;display:flex;flex-direction:column;gap:10px" id="pnDados"><p class="muted" style="margin:0">Carregando…</p></div>`}
+  else{body=`<div class="pdhead"><button class="btn small ghost" data-a="pnview" data-v="minhas">‹ Voltar</button><h3>Meus dados</h3></div><div class="panel" style="padding:20px;display:flex;flex-direction:column;gap:10px" id="pnDados"><p class="muted" style="margin:0">Carregando…</p></div>`}
   const fz=fonteGet();const letra=`<div class="pfonte" role="group" aria-label="Tamanho da letra"><span>Letra</span>${FONTES.map(([v,l])=>`<button data-a="fonte" data-v="${v}" aria-pressed="${v===fz}" aria-label="Letra ${v===1?'normal':v<1.2?'grande':'maior'}" style="font-size:${13*v}px">${l}</button>`).join('')}</div>`;
   v.innerHTML=`<div class="pzoom"><div class="phead"><div><small>Meu painel</small><h2>Olá, ${esc(String(nome).split(' ')[0]||'irmão')}</h2></div>${letra}</div>${zoomCard()}${seg}<div class="pbodyp">${body}</div></div>`;
   if(V==='prog')requestAnimationFrame(pnStage);
@@ -2978,6 +2979,8 @@ async function pnDados(pid){const box=$('#pnDados');if(!box)return;let p=pubs[pi
     <p class="hint" style="margin:6px 0 0">Algo errado ou quer que seus dados sejam apagados? Fale com ${esc(I.responsavel||'os anciãos da congregação')}${I.contato?' ('+esc(I.contato)+')':''}. <a href="#" data-doc="privacidade">Aviso de privacidade</a></p>`}
 Object.assign(PACTS,{
   pnview:b=>{ui.plRolado=null;ui.pnView=b.dataset.v;rPainel()},
+  /* "Meus dados" fica no menu da conta (as iniciais, no alto) */
+  meusdados:()=>{const m=$('#contaMenu');if(m)m.hidden=true;if(!myPubId()){toast('Seu acesso ainda não está ligado a um cadastro de publicador');return}ui.pnView='dados';if(!painelOnly()&&ui.tab!=='painel'){location.hash='painel'}else rPainel();setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),60)},
   pnkind:b=>{ui.pnKind=b.dataset.k;rPainel()},
   pnprev:()=>{ui.pnMonth=shiftMonth(ui.pnMonth,-1);rPainel()},pnnext:()=>{ui.pnMonth=shiftMonth(ui.pnMonth,1);rPainel()},
   pnics:async b=>{const it=(ui.pnItems||[])[+b.dataset.i];if(!it)return;await saveFile('designacao-'+it.date+'.ics',new Blob([icsFor(it)],{type:'text/calendar'}))},
@@ -3289,6 +3292,7 @@ function contaInit(){const F=window.FBX;if(!F||!F.email||$('#contaBtn'))return;
   $('#temaBtn').insertAdjacentHTML('afterend',`<div class="conta"><button class="contabtn" id="contaBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Sua conta: ${esc(F.email)}">${esc(ini)}</button>
     <div class="contamenu" id="contaMenu" hidden><div class="contaq"><b>${esc(nome)}</b><span>${esc(F.email)}</span><span class="abtag" style="align-self:flex-start;margin-top:4px">${esc(PAPEIS[F.papel]||F.papel)}</span></div>
     ${ehApp()?'':'<button type="button" class="contaitem" data-a="instmenu">Instalar como aplicativo</button>'}
+    <button type="button" class="contaitem" data-a="meusdados">Meus dados</button>
     <button type="button" class="contaitem" id="zoomItem" data-a="zoomir" hidden>Reunião pelo Zoom</button>
     ${avisoLigado()?'<button type="button" class="contaitem" data-a="avisomenu">Avisos no celular</button>':''}
     <button type="button" class="contaitem" data-doc="privacidade">Aviso de privacidade</button>
@@ -3970,7 +3974,8 @@ function plLista(K,ym,sel){const me=myPubId();let h='';
 /* ao abrir a lista, vai direto para a semana atual: o primeiro cartão desta semana em diante ganha a etiqueta "Esta semana" */
 function plRolar(K,ym){const st=$('#pnStage');if(!st)return;const hoje=iso(new Date());const seg=shiftDays(hoje,-((new Date().getDay()+6)%7)),dom=shiftDays(seg,6);
   const cs=[...st.querySelectorAll('[data-pl]')];const alvo=cs.find(c=>c.dataset.pl>=seg);if(!alvo)return;
-  if(alvo.dataset.pl<=dom){alvo.classList.add('pl-agora');const h=alvo.querySelector('header');if(h&&!h.querySelector('.pl-ag'))h.insertAdjacentHTML('afterbegin','<i class="pl-ag">Esta semana</i>')}
+  /* destaca todos os cartões da semana atual (ex.: limpeza de terça, quarta e sábado) */
+  cs.filter(c=>c.dataset.pl>=seg&&c.dataset.pl<=dom).forEach(c=>{c.classList.add('pl-agora');const h=c.querySelector('header');if(h&&!h.querySelector('.pl-ag'))h.insertAdjacentHTML('afterbegin','<i class="pl-ag">Esta semana</i>')})
   const chave=K+'|'+ym;if(ui.plRolado===chave||!alvo.offsetParent)return;ui.plRolado=chave;
   if(alvo!==cs[0])requestAnimationFrame(()=>{const y=alvo.getBoundingClientRect().top+scrollY-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})})}
 try{localStorage.removeItem('vmc-pnmodo')}catch(e){}
