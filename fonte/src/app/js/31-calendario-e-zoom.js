@@ -39,7 +39,7 @@ function calendarioHTML(){const edita=isAdm();const hoje=iso(new Date());const L
   const prox=L.filter(e=>(e.fim&&e.fim>e.ini?e.fim:e.ini)>=hoje),ant=L.filter(e=>(e.fim&&e.fim>e.ini?e.fim:e.ini)<hoje).reverse();
   let lastY='';const grupo=e=>{const y=e.ini.slice(0,4);const h=y!==lastY?`<h3 class="pmes">${y}</h3>`:'';lastY=y;return h};
   const ed=ui.calEdit;const form=ed===''?calForm(null):ed?calForm(L.find(e=>e.id===ed)):'';
-  return`<div class="calwrap"><div class="calhead"><div><h2 style="margin:0">Calendário da congregação</h2><p class="hint" style="margin:4px 0 0">Assembleias, Celebração, congressos, visitas e outras datas especiais.${edita?' Só administradores podem alterar.':''}</p></div>${edita&&ed==null?'<button class="btn primary" data-a="calnovo">+ Novo evento</button>':''}</div>
+  return`<div class="calwrap"><div class="calhead"><div><h2 style="margin:0">Calendário da congregação</h2><p class="hint" style="margin:4px 0 0">Assembleias, Celebração, congressos, visitas e outras datas especiais.${edita?' Só administradores podem alterar.':''}</p></div><div class="calacts">${prox.length?'<button class="btn" data-a="calimg">Compartilhar como imagem</button>':''}${edita&&ed==null?'<button class="btn primary" data-a="calnovo">+ Novo evento</button>':''}</div></div>
     ${form}
     ${prox.length?prox.map(e=>grupo(e)+calCard(e,edita)).join(''):`<div class="panel" style="padding:20px"><p class="muted" style="margin:0">Nenhum evento marcado.${edita?' Toque em "+ Novo evento" para incluir.':''}</p></div>`}
     ${ant.length?`<details class="calant"><summary>Eventos que já passaram (${ant.length})</summary>${ant.map(e=>calCard(e,edita)).join('')}</details>`:''}</div>`}
@@ -79,3 +79,55 @@ function relatorioBox(){const b=$('#relBox');if(!b)return;const hoje=new Date();
   const h=window.FBX&&window.FBX.email&&hoje.getDate()<=3&&!fechado?`<div class="relcard"><span class="relico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="reltx"><b>Relatório de ${MESES[ant.getMonth()]}</b><small>Lembre-se de enviar o seu relatório ao superintendente do seu grupo.</small></span><button class="btn small ghost" data-a="relok">Ok</button></div>`:'';
   poeHTML(b,h);b.hidden=!h}
 Object.assign(PACTS,{relok:()=>{try{localStorage.setItem('vmc-rel-'+iso(new Date()).slice(0,7),'1')}catch(e){}relatorioBox()}});
+
+/* ===== Compartilhar o calendário como imagem (1080×1350, formato de post) ===== */
+/* Desenhada no próprio aparelho com os eventos salvos no momento; no celular abre o "Compartilhar" (WhatsApp etc.), no computador baixa o PNG. */
+const CAL_COR={pub:'#2C4A7A',vida:'#B0182C',tes:'#4E6A75',min:'#94600B',sent:'#3F7A4A',open:'#4F3A82'};
+const MESES_UP=m=>MESES[m].toUpperCase();
+function calImgEventos(){const hoje=iso(new Date());return calLista().filter(e=>(e.fim&&e.fim>e.ini?e.fim:e.ini)>=hoje)}
+async function calImagem(){const L=calImgEventos();const W=1080,H=1350;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  try{await Promise.all(['800 90px "Roboto Condensed"','700 30px "Roboto Condensed"','400 30px "Noto Sans"','700 30px "Noto Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const RC=(w,s)=>`${w} ${s}px "Roboto Condensed","Arial Narrow",Arial,sans-serif`,NS=(w,s)=>`${w} ${s}px "Noto Sans",system-ui,sans-serif`;
+  const quebra=(t,max)=>{const ps=String(t).split(/\s+/);const out=[];let l='';ps.forEach(p=>{const x=l?l+' '+p:p;if(g.measureText(x).width<=max||!l)l=x;else{out.push(l);l=p}});if(l)out.push(l);return out};
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const esp=(t,x,y,sp)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+sp}};
+  g.fillStyle='#F4F1EA';g.fillRect(0,0,W,H);
+  /* cabeçalho */
+  g.fillStyle='#4F3A82';g.fillRect(0,0,W,400);g.textBaseline='alphabetic';
+  g.fillStyle='#D9CCF5';g.font=RC(700,30);esp(('CONGREGAÇÃO '+String(cfg.congregacao||'').replace(/^Congrega[cç][aã]o\s+/i,'')).toUpperCase().trim(),84,110,4.5);
+  g.fillStyle='#fff';g.font=RC(800,96);g.fillText('Calendário da',84,210);g.fillText('congregação',84,306);
+  const anos=[...new Set(L.map(e=>e.ini.slice(0,4)))];g.fillStyle='#ECE7F5';g.font=NS(400,31);g.fillText('Próximos eventos especiais'+(anos.length?' · '+anos.join(' e '):''),84,362);
+  /* eventos: altura de cada cartão calculada pelo texto */
+  const X=72,CW=W-2*X,DW=220,TX=X+DW+38,TW=CW-DW-38-30;const n=Math.min(L.length,7);const AV=H-100-452;let fit=1,cards=[];
+  const monta=()=>L.slice(0,n).map(e=>{const t=CAL_T[e.tipo]||CAL_T.outro;g.font=NS(700,Math.round(38*fit));const tl=quebra(e.titulo||t.l,TW);g.font=NS(400,Math.round(27*fit));const ll=e.local?quebra(e.local,TW):[];
+    const h=Math.max(Math.round(200*fit),Math.round((60+38+tl.length*46+ll.length*36)*fit));return{e,t,tl,ll,h}});
+  /* encolhe tudo por igual até caber na folha */
+  for(let i=0;i<4;i++){cards=monta();const tot=cards.reduce((s,c)=>s+c.h,0)+Math.round(26*fit)*(cards.length-1);if(tot<=AV)break;fit=Math.max(.55,fit*AV/tot*.98)}
+  const gap=Math.round(26*fit);let y=452;
+  if(!n){g.fillStyle='#6f6a7b';g.font=NS(400,34);g.fillText('Nenhum evento marcado no momento.',84,560)}
+  cards.forEach(({e,t,tl,ll,h})=>{const cor=CAL_COR[t.c]||'#4F3A82';const a=parse(e.ini),f=e.fim&&e.fim>e.ini?parse(e.fim):null;
+    g.save();g.shadowColor='rgba(30,20,60,.08)';g.shadowOffsetY=2;rr(X,y,CW,h,18);g.fillStyle='#fff';g.fill();g.restore();
+    g.save();rr(X,y,CW,h,18);g.clip();g.fillStyle=cor;g.fillRect(X,y,DW,h);g.restore();
+    const cx=X+DW/2;g.textAlign='center';g.fillStyle='#fff';
+    const dia=f&&f.getMonth()===a.getMonth()?pad(a.getDate())+'–'+pad(f.getDate()):pad(a.getDate());
+    g.font=RC(800,Math.round((f?56:78)*fit));const my=y+h/2;g.fillText(dia,cx,my+(f?-4:6)*fit);
+    g.font=RC(700,Math.round(28*fit));esp2(g,(f&&f.getMonth()!==a.getMonth()?MES3[a.getMonth()].replace('.','')+'–'+MES3[f.getMonth()].replace('.',''):MESES[a.getMonth()]).toUpperCase(),cx,my+42*fit,2.5);
+    g.font=NS(400,Math.round(21*fit));g.fillText(f?cap(DIAS[a.getDay()]).replace('-feira','')+' a '+DIAS[f.getDay()].replace('-feira',''):cap(DIAS[a.getDay()]),cx,my+76*fit);
+    g.textAlign='left';let ty=y+(h-((38+tl.length*46+ll.length*36)*fit))/2+24*fit;
+    g.fillStyle=cor;g.font=RC(700,Math.round(25*fit));esp(t.l.toUpperCase(),TX,ty,3);ty+=50*fit;
+    g.fillStyle='#1d1a24';g.font=NS(700,Math.round(38*fit));tl.forEach(l=>{g.fillText(l,TX,ty);ty+=46*fit});
+    g.fillStyle='#5b5568';g.font=NS(400,Math.round(27*fit));ll.forEach(l=>{g.fillText(l,TX,ty);ty+=36*fit});
+    y+=h+gap});
+  if(L.length>n){g.fillStyle='#4F3A82';g.font=NS(700,26);g.fillText('+ '+(L.length-n)+' evento'+(L.length-n>1?'s':'')+' no aplicativo',84,y+14)}
+  g.textAlign='center';g.fillStyle='#6f6a7b';g.font=NS(400,24);g.fillText('Veja sempre a versão atualizada no aplicativo › Calendário',W/2,H-44);
+  return await new Promise(r=>c.toBlob(r,'image/png'))}
+/* texto centralizado com espaçamento entre letras */
+function esp2(g,t,cx,y,sp){const w=[...t].reduce((s,ch)=>s+g.measureText(ch).width+sp,-sp);let x=cx-w/2;g.textAlign='left';for(const ch of t){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp}g.textAlign='center'}
+Object.assign(PACTS,{
+  calimg:async b=>{const tx=b.textContent;b.disabled=true;b.textContent='Gerando…';
+    try{const blob=await calImagem();const nome='calendario-da-congregacao.png';const file=new File([blob],nome,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Calendário da congregação'})}catch(e){if(e&&e.name!=='AbortError')await saveFile(nome,blob)}}
+      else await saveFile(nome,blob)}
+    catch(e){toast('Não foi possível gerar a imagem agora')}
+    b.disabled=false;b.textContent=tx}
+});
