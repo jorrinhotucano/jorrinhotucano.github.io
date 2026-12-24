@@ -49,7 +49,6 @@ function rPainel(){const v=$('#v-painel');const pid=myPubId();
     const kinds=[['meio','Meio de semana'],['fds','Fim de semana'],['limp','Limpeza'],['av','A/V e Indicadores'],['campo','Pregação']];
     body=`<div class="seg seg4" style="max-width:520px">${kinds.map(([k,l])=>`<button data-a="pnkind" data-k="${esc(k)}" aria-pressed="${K===k}">${l}</button>`).join('')}</div>
       <div class="monthnav" style="margin:14px 0 10px;justify-content:flex-start;gap:12px"><button class="btn small ghost" data-a="pnprev" aria-label="Mês anterior">‹</button><strong>${monthLabel(ui.pnMonth)}</strong><button class="btn small ghost" data-a="pnnext" aria-label="Próximo mês">›</button></div>
-      <div class="seg pl-modo" role="group" aria-label="Como ver"><button data-a="pnmodo" data-m="lista" aria-pressed="${PL_MOD()==='lista'}">Lista</button><button data-a="pnmodo" data-m="folha" aria-pressed="${PL_MOD()==='folha'}">Folha</button></div>
       <div id="pnStage" class="pnstage"></div>`}
   else if(V==='cal'){body=calendarioHTML()}
   else{body=`<div class="panel" style="padding:20px;display:flex;flex-direction:column;gap:10px" id="pnDados"><p class="muted" style="margin:0">Carregando…</p></div>`}

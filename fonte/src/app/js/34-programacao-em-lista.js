@@ -1,7 +1,8 @@
 /* ================= Programação em lista (painel do publicador) ================= */
 /* No celular a folha A4 fica pequena demais: a programação aparece como uma lista com letras do tamanho
    do resto do aplicativo. Os nomes do próprio publicador ficam destacados. A folha continua a um toque ("Ver como folha"). */
-const PL_MOD=()=>ui.pnModo||(window.innerWidth<760?'lista':'folha');
+/* no painel a programação aparece sempre em lista (a folha A4 fica na aba Imprimir, para a equipe) */
+const PL_MOD=()=>'lista';
 function plNome(id,me){if(!id)return'<span class="pl-vazio">a designar</span>';const n=esc(tc(pname(id)||''));return id===me?`<mark class="pl-eu">${n}</mark>`:n}
 const plLin=(rot,quem,extra)=>`<div class="pl-l"><span class="pl-r">${rot}</span><span class="pl-q">${quem}${extra?`<small>${extra}</small>`:''}</span></div>`;
 const plDia=d=>cap(DIAS[parse(d).getDay()]);
@@ -48,5 +49,4 @@ function plRolar(K,ym){const st=$('#pnStage');if(!st)return;const hoje=iso(new D
   if(alvo.dataset.pl<=dom){alvo.classList.add('pl-agora');const h=alvo.querySelector('header');if(h&&!h.querySelector('.pl-ag'))h.insertAdjacentHTML('afterbegin','<i class="pl-ag">Esta semana</i>')}
   const chave=K+'|'+ym;if(ui.plRolado===chave||!alvo.offsetParent)return;ui.plRolado=chave;
   if(alvo!==cs[0])requestAnimationFrame(()=>{const y=alvo.getBoundingClientRect().top+scrollY-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})})}
-Object.assign(PACTS,{pnmodo:b=>{ui.pnModo=b.dataset.m;try{localStorage.setItem('vmc-pnmodo',b.dataset.m)}catch(e){}rPainel()}});
-try{const m=localStorage.getItem('vmc-pnmodo');if(m)ui.pnModo=m}catch(e){}
+try{localStorage.removeItem('vmc-pnmodo')}catch(e){}
