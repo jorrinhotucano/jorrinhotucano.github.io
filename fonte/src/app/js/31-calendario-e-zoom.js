@@ -93,12 +93,12 @@ async function calImagem(){const L=calImgEventos();const W=1080,H=1350;const c=d
   const esp=(t,x,y,sp)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+sp}};
   g.fillStyle='#F4F1EA';g.fillRect(0,0,W,H);
   /* cabeçalho */
-  g.fillStyle='#4F3A82';g.fillRect(0,0,W,400);g.textBaseline='alphabetic';
-  g.fillStyle='#D9CCF5';g.font=RC(700,30);esp(('CONGREGAÇÃO '+String(cfg.congregacao||'').replace(/^Congrega[cç][aã]o\s+/i,'')).toUpperCase().trim(),84,110,4.5);
-  g.fillStyle='#fff';g.font=RC(800,96);g.fillText('Calendário da',84,210);g.fillText('congregação',84,306);
-  const anos=[...new Set(L.map(e=>e.ini.slice(0,4)))];g.fillStyle='#ECE7F5';g.font=NS(400,31);g.fillText('Próximos eventos especiais'+(anos.length?' · '+anos.join(' e '):''),84,362);
+  g.fillStyle='#4F3A82';g.fillRect(0,0,W,236);g.textBaseline='alphabetic';
+  g.fillStyle='#D9CCF5';g.font=RC(700,30);esp(('CONGREGAÇÃO '+String(cfg.congregacao||'').replace(/^Congrega[cç][aã]o\s+/i,'')).toUpperCase().trim(),72,78,4);
+  g.fillStyle='#fff';g.font=RC(800,72);g.fillText('Calendário da congregação',70,152);
+  const anos=[...new Set(L.map(e=>e.ini.slice(0,4)))];g.fillStyle='#ECE7F5';g.font=NS(400,28);g.fillText('Próximos eventos especiais'+(anos.length?' · '+anos.join(' e '):''),72,200);
   /* eventos: altura de cada cartão calculada pelo texto */
-  const X=64,CW=W-2*X,PAD=30,CH=150,TX=X+6+PAD+CH*.86+30,TW=X+CW-PAD-TX;const n=Math.min(L.length,7);const AV=H-100-452;let fit=1,cards=[];
+  const X=64,CW=W-2*X,PAD=30,CH=150,TX=X+6+PAD+CH*.86+30,TW=X+CW-PAD-TX;const n=Math.min(L.length,7);const AV=H-96-276;let fit=1,cards=[];
   const monta=()=>L.slice(0,n).map(e=>{const t=CAL_T[e.tipo]||CAL_T.outro;const tw=TW+(1-fit)*CH*.86;
     g.font=RC(700,Math.round(24*fit));const lt=quebra(t.l.toUpperCase(),tw*1.1);
     g.font=NS(700,Math.round(36*fit));const tl=quebra(e.titulo||t.l,tw);
@@ -106,7 +106,7 @@ async function calImagem(){const L=calImgEventos();const W=1080,H=1350;const c=d
     const th=(lt.length*32+8+tl.length*44+6+(ql.length+ll.length)*35)*fit;const h=Math.max(CH*fit+2*PAD*fit,th+2*PAD*fit);return{e,t,lt,tl,ql,ll,h,th}});
   /* encolhe tudo por igual até caber na folha */
   for(let i=0;i<5;i++){cards=monta();const tot=cards.reduce((s,c)=>s+c.h,0)+Math.round(22*fit)*(cards.length-1);if(tot<=AV)break;fit=Math.max(.5,fit*AV/tot*.98)}
-  const gap=Math.round(22*fit);let y=452;
+  const gap=Math.round(22*fit);let y=276;
   if(!n){g.fillStyle='#6f6a7b';g.font=NS(400,34);g.fillText('Nenhum evento marcado no momento.',84,560)}
   cards.forEach(({e,t,lt,tl,ql,ll,h,th})=>{const cor=CAL_COR[t.c]||'#4F3A82';const a=parse(e.ini);const pd=PAD*fit;
     /* cartão branco com a faixa colorida à esquerda, como no app */
