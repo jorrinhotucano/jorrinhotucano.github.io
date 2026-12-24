@@ -47,7 +47,7 @@
   const CFG=window.DESIGNAR_CONFIG||{};
   const FIREBASE_CONFIG=CFG.firebase;
   const OWNER=String(CFG.dono||'').trim().toLowerCase();
-  const APP="Designar", VERSAO="2026.12.24-0019", TERMOS_V=1, DOCS_DATA="5 de novembro de 2026";
+  const APP="Designar", VERSAO="2026.12.24-0034", TERMOS_V=1, DOCS_DATA="5 de novembro de 2026";
   const FBX=window.FBX={papel:null,email:null,owner:OWNER,app:APP,versao:VERSAO,whatsapp:CFG.whatsapp||'',pub:{}};
   const t=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let resolveReady,rejectReady;const readyP=new Promise((r,j)=>{resolveReady=r;rejectReady=j});
@@ -1022,7 +1022,7 @@ a.zoomlink:focus-visible{outline:2px solid #2D8CFF;outline-offset:2px}
 .pl-l.pl-gr{grid-template-columns:auto minmax(0,1fr)}.pl-l.pl-gr .pl-q{text-align:left;max-width:none}
 .pl-c.pl-agora{box-shadow:0 0 0 3px #FFC400}
 .pl-ag{flex-basis:100%;font-style:normal;font-size:.72em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFE38A}
-.calimgbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}.calimgbar .btn{min-width:min(100%,280px)}
+.calimgbar{display:flex;justify-content:center;margin:14px 0 4px}.calshare{display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
 
 </style>
 
@@ -3740,7 +3740,7 @@ function calendarioHTML(){const edita=isAdm();const hoje=iso(new Date());const L
   const ed=ui.calEdit;const form=ed===''?calForm(null):ed?calForm(L.find(e=>e.id===ed)):'';
   return`<div class="calwrap"><div class="calhead"><div><h2 style="margin:0">Calendário da congregação</h2><p class="hint" style="margin:4px 0 0">Assembleias, Celebração, congressos, visitas e outras datas especiais.${edita?' Só administradores podem alterar.':''}</p></div>${edita&&ed==null?'<button class="btn primary" data-a="calnovo">+ Novo evento</button>':''}</div>
     ${form}
-    ${prox.length?prox.map(e=>grupo(e)+calCard(e,edita)).join('')+'<div class="calimgbar"><button class="btn" data-a="calimg" data-f="post">Compartilhar como imagem</button><button class="btn ghost" data-a="calimg" data-f="story">Imagem para status (9:16)</button></div>':`<div class="panel" style="padding:20px"><p class="muted" style="margin:0">Nenhum evento marcado.${edita?' Toque em "+ Novo evento" para incluir.':''}</p></div>`}
+    ${prox.length?prox.map(e=>grupo(e)+calCard(e,edita)).join('')+'<div class="calimgbar"><button class="btn small ghost calshare" data-a="calimg" data-f="story" aria-label="Compartilhar o calendário como imagem"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar</button></div>':`<div class="panel" style="padding:20px"><p class="muted" style="margin:0">Nenhum evento marcado.${edita?' Toque em "+ Novo evento" para incluir.':''}</p></div>`}
     ${ant.length?`<details class="calant"><summary>Eventos que já passaram (${ant.length})</summary>${ant.map(e=>calCard(e,edita)).join('')}</details>`:''}</div>`}
 function rCalendario(){calSemear();poeHTML($('#v-calendario'),calendarioHTML())}
 function calIcs(e){const d=s=>s.replace(/-/g,'');const fim=parse(e.fim&&e.fim>e.ini?e.fim:e.ini);fim.setDate(fim.getDate()+1);
@@ -3831,12 +3831,12 @@ async function calImagem(fmt){const L=calImgEventos();const ST=fmt==='story';con
 /* texto centralizado com espaçamento entre letras */
 function esp2(g,t,cx,y,sp){const w=[...t].reduce((s,ch)=>s+g.measureText(ch).width+sp,-sp);let x=cx-w/2;g.textAlign='left';for(const ch of t){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp}g.textAlign='center'}
 Object.assign(PACTS,{
-  calimg:async b=>{const tx=b.textContent;b.disabled=true;b.textContent='Gerando…';
-    try{const fmt=b.dataset.f||'post';const blob=await calImagem(fmt);const nome='calendario-da-congregacao'+(fmt==='story'?'-9x16':'')+'.png';const file=new File([blob],nome,{type:'image/png'});
+  calimg:async b=>{const tx=b.innerHTML;b.disabled=true;b.textContent='Gerando…';
+    try{const fmt=b.dataset.f||'story';const blob=await calImagem(fmt);const nome='calendario-da-congregacao'+(fmt==='story'?'-9x16':'')+'.png';const file=new File([blob],nome,{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Calendário da congregação'})}catch(e){if(e&&e.name!=='AbortError')await saveFile(nome,blob)}}
       else await saveFile(nome,blob)}
     catch(e){toast('Não foi possível gerar a imagem agora')}
-    b.disabled=false;b.textContent=tx}
+    b.disabled=false;b.innerHTML=tx}
 });
 
 /* ================= Sorteio de varões (meio de semana, menos "Faça Seu Melhor no Ministério") ================= */
